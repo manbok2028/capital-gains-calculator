@@ -7,7 +7,7 @@ from run_cases import run_all
 
 INTRO = """=== 양도소득세 계산기 (주택) ===
 자동 계산 범위: 국내 주택을 매매로 취득해 양도하는 경우 (1세대 1주택 및 2주택 특례 비과세 판정 + 일반 과세)
-일시적 2주택, 동거봉양 합가, 혼인 합가 비과세 특례는 판정합니다. 3채 이상, 상속·증여 취득, 특례 요건 미충족 등은 계산하지 않고 상담을 안내합니다.
+일시적 2주택, 동거봉양 합가, 혼인 합가 비과세 특례와 다주택 중과를 판정합니다. 분양권·입주권, 상속·증여 취득 등은 계산하지 않고 상담을 안내합니다.
 """
 
 
@@ -45,8 +45,8 @@ def parse_house_count(text):
 
 
 def parse_two_house_choice(text):
-    if text not in ("1", "2", "3"):
-        raise ValueError("1, 2, 3 중에서 입력하세요.")
+    if text not in ("1", "2", "3", "4"):
+        raise ValueError("1, 2, 3, 4 중에서 입력하세요.")
 
 
 def parse_acquisition(text):
@@ -66,11 +66,13 @@ def collect_input():
                              parse_house_count)
     if raw["house_count"] == "2":
         print("\n[2주택 확인] 양도하는 주택 외에 한 채가 더 있는 이유를 알려주세요.")
-        choice = ask("1) 신규주택을 새로 샀다  2) 부모님 동거봉양을 위해 세대를 합쳤다  3) 혼인으로 세대를 합쳤다 : ",
-                     parse_two_house_choice)
-        reason = {"1": "temporary", "2": "parent_care", "3": "marriage"}[choice]
+        choice = ask("1) 신규주택을 새로 샀다  2) 부모님 동거봉양을 위해 세대를 합쳤다  3) 혼인으로 세대를 합쳤다  "
+                     "4) 그 밖의 이유 : ", parse_two_house_choice)
+        reason = {"1": "temporary", "2": "parent_care", "3": "marriage", "4": "other"}[choice]
         raw["two_house_reason"] = reason
-        if reason == "temporary":
+        if reason == "other":
+            pass
+        elif reason == "temporary":
             raw["new_house_acquisition_date"] = ask("신규주택 취득일 (잔금일 등): ", parse_date)
             raw["new_house_contract_date"] = ask("신규주택 매매계약 후 계약금을 지급한 날 (모르면 Enter): ",
                                                  parse_date, optional=True)
@@ -94,6 +96,20 @@ def collect_input():
                     "(60세 미만이라도 질병 요양급여 대상 등 법령 요건에 해당하면 y)") else "아니오"
                 raw["was_separate_household"] = "예" if ask_yes_no(
                     "합가 전에는 실제로 부모님과 별도 세대(생계를 따로)였습니까?") else "아니오"
+        print()
+    if int(raw["house_count"]) >= 2:
+        print("[다주택 확인] 특례 요건을 충족하지 못하는 경우 다주택 과세 여부를 판단하는 데 필요한 질문입니다.")
+        raw["transfer_house_regulated_at_transfer"] = "예" if ask_yes_no(
+            "양도일 현재 양도하는 주택이 조정대상지역에 있습니까?") else "아니오"
+        raw["has_special_houses"] = "예" if ask_yes_no(
+            "분양권·입주권, 상속받은 주택, 지방 저가주택(기준시가 3억 이하), 장기임대주택 등 주택 수 계산에 영향을 줄 수 있는 주택이 있습니까?"
+        ) else "아니오"
+        if parse_date(raw["transfer_date"]) >= parse_date("2026-05-10"):
+            raw["contract_date"] = ask("양도하는 주택의 매매계약을 맺고 계약금을 지급한 날 - 2026-05-09 이전 계약분 경과조치 확인용 (모르면 Enter): ",
+                                       parse_date, optional=True)
+            if raw["contract_date"]:
+                raw["new_designated_area"] = "예" if ask_yes_no(
+                    "양도하는 주택이 2025-10-16에 새로 조정대상지역으로 지정된 지역에 있습니까?") else "아니오"
         print()
     raw["acquisition_type"] = ask("취득 원인 (매매/상속/증여/기타): ", parse_acquisition)
     raw["regulated_at_acquisition"] = "예" if ask_yes_no("취득 당시 조정대상지역이었습니까?") else "아니오"

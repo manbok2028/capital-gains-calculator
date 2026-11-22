@@ -13,12 +13,14 @@ REASON_TITLES = {
     "temporary": "일시적 2주택 특례",
     "parent_care": "동거봉양 합가 특례",
     "marriage": "혼인 합가 특례",
+    "other": "그 밖의 다주택",
 }
 
 _REASON_WORDS = {
     "temporary": "temporary", "신규": "temporary", "신규주택": "temporary", "일시적": "temporary",
     "parent_care": "parent_care", "동거봉양": "parent_care", "동거봉양합가": "parent_care",
     "marriage": "marriage", "혼인": "marriage", "혼인합가": "marriage",
+    "other": "other", "그밖": "other", "그외": "other", "해당없음": "other",
 }
 
 
@@ -33,7 +35,7 @@ def parse_two_house_reason(raw):
     word = str(raw.get("two_house_reason", "temporary")).strip().lower().replace(" ", "")
     if word in _REASON_WORDS:
         return _REASON_WORDS[word]
-    raise ValueError("2주택이 된 이유는 신규주택, 동거봉양, 혼인 중에서 입력하세요.")
+    raise ValueError("2주택이 된 이유는 신규주택, 동거봉양, 혼인, 그밖 중에서 입력하세요.")
 
 
 def check_merged_household(case, raw, rules, reason):
@@ -52,10 +54,12 @@ def check_merged_household(case, raw, rules, reason):
 
     label = "합가일" if reason == "parent_care" else "혼인일"
     fails = []
+    definitive = True  # False이면 요건 불충족이 아니라 자동 판정 범위 밖이라서 못 정한 것
 
     supported_from = parse_date(cfg["supported_transfer_from"])
     if transfer < supported_from:
         fails.append(f"양도일이 {supported_from.isoformat()} 전이라 당시 시행령(기한 5년 등)을 따로 확인해야 합니다.")
+        definitive = False
     if acq > merge:
         fails.append(f"양도하는 주택을 {label}({merge.isoformat()}) 이후({acq.isoformat()})에 취득했습니다. "
                      f"{label} 당시 이미 보유한 주택이어야 합니다.")
@@ -78,4 +82,4 @@ def check_merged_household(case, raw, rules, reason):
         "양쪽 세대가 각각 1주택씩 보유하다가 합쳐 2주택이 된 경우로 확인되었습니다.",
         f"{REASON_TITLES[reason]}에 따라 양도하는 주택을 1세대 1주택으로 보아 판정합니다.",
     ]
-    return {"qualifies": not fails, "reasons": reasons, "deadline": deadline}
+    return {"qualifies": not fails, "reasons": reasons, "deadline": deadline, "definitive": definitive}

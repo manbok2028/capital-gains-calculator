@@ -92,5 +92,15 @@
     "years": 10,
     "parent_min_age": 60,
     "supported_transfer_from": "2024-11-12"
+  },
+  "surcharge": {
+    "note": "소득세법 제104조 제7항(다주택 중과), 시행령 제167조의3·제167조의10. 중과 유예는 2022.5.10.~2026.5.9., 2026.5.10. 재개",
+    "pct_two_houses": 20,
+    "pct_three_or_more": 30,
+    "deferral_from": "2022-05-10",
+    "deferral_to": "2026-05-09",
+    "grace_contract_on_or_before": "2026-05-09",
+    "grace_months_default": 4,
+    "grace_months_new_designated_area": 6
   }
 }

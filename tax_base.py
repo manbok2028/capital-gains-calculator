@@ -43,11 +43,12 @@ def _zero(steps, note):
     return steps
 
 
-def calc_tax_base(case, periods, exemption, rules, basic_deduction_available=True):
+def calc_tax_base(case, periods, exemption, rules, basic_deduction_available=True, ltd_allowed=True):
     """과세표준까지 계산한다. 반환: 단계별 금액과 설명이 담긴 dict.
 
     exemption: exemption.judge_exemption() 결과. '상담 필요'는 계산하지 않는다.
     basic_deduction_available: 올해 다른 양도소득에서 기본공제(연 250만원)를 이미 쓰지 않았는지.
+    ltd_allowed: False이면 장기보유특별공제를 적용하지 않는다. (다주택 중과 대상)
     """
     if exemption["status"] == "CONSULT":
         raise ValueError("상담이 필요한 사례는 자동 계산하지 않습니다.")
@@ -69,9 +70,12 @@ def calc_tax_base(case, periods, exemption, rules, basic_deduction_available=Tru
         taxable_gain = gain
 
     # 2) 장기보유특별공제
-    rate, table, why = long_term_rate(periods["holding_years"], periods["residence_years"],
-                                      exemption["status"] == "HIGH_VALUE_PARTIAL", rules)
-    ltd_amount = floor_won(taxable_gain * rate / 100)
+    if ltd_allowed:
+        rate, table, why = long_term_rate(periods["holding_years"], periods["residence_years"],
+                                          exemption["status"] == "HIGH_VALUE_PARTIAL", rules)
+    else:
+        rate, table, why = 0, "none", "다주택 중과 대상이라 장기보유특별공제를 적용하지 않습니다."
+    ltd_amount = floor_won(taxable_gain * rate // 100)
     steps["notes"].append(why + f" -> 공제율 {rate}%")
 
     # 3) 양도소득금액, 기본공제, 과세표준
