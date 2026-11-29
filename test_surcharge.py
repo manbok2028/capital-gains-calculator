@@ -2,6 +2,7 @@
 
 from datetime import date
 
+from calculator import calculate
 from core import load_rules, tax_by_formula
 from inputs import normalize_case
 from exemption import parse_scope
@@ -61,6 +62,16 @@ assert regime(transfer_date="2026-08-20", contract_date="2026-05-10") == "SURCHA
 
 # 보유 2년 미만은 유예 마지막 날 양도라도 중과 배제 대상이 아니다.
 assert regime(acquisition_date="2025-05-10", transfer_date="2026-05-09") == "SURCHARGE"
+for transfer in ("2026-05-09", "2026-05-10"):
+    for count in (2, 3):
+        result = calculate({
+            "acquisition_date": "2024-06-01", "transfer_date": transfer,
+            "acquisition_price": "5억", "transfer_price": "25억", "house_count": count,
+            "two_house_reason": "other", "transfer_house_regulated_at_transfer": "아니오",
+        }, rules)
+        assert result["status"] == "MULTI_TAXABLE"
+        assert result["rate_kind"] == "short" and result["rate_pct"] == 60
+        assert result["income_tax"] == 1_198_500_000
 
 # 토지거래허가 대상 주택의 신청·허가·계약·양도기한 경계
 permit = dict(contract_date="2026-05-10", land_transaction_permit_required="예",

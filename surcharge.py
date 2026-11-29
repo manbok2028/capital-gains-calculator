@@ -44,30 +44,27 @@ def assess_multi_house(case, raw, scope, rules):
             "분양권·입주권, 상속받은 주택, 지방 저가주택, 장기임대주택 등은 주택 수 계산과 중과 배제 여부에 영향을 줍니다. "
             "자동 판정 범위 밖이라 상담이 필요합니다."]}
 
-    # 제167조의3 제1항 제12호의2 및 제167조의10 제1항 제12호의2의
-    # 중과 배제는 보유기간 2년 이상인 주택만 해당한다.
-    min_holding = cfg.get("exclusion_min_holding_years", 2)
+    d_from, d_to = parse_date(cfg["deferral_from"]), parse_date(cfg["deferral_to"])
+    if transfer < d_from:
+        return {"regime": "CONSULT", "surcharge_pct": pct, "reasons": [
+            f"양도일이 {d_from.isoformat()} 전이라 당시의 중과 규정을 따로 확인해야 합니다."]}
+    if raw.get("transfer_house_regulated_at_transfer") in (None, ""):
+        raise ValueError("양도일 현재 양도하는 주택이 조정대상지역에 있는지(transfer_house_regulated_at_transfer) 입력해야 합니다.")
+    if not _flag(raw["transfer_house_regulated_at_transfer"]):
+        return {"regime": "NOT_REGULATED", "surcharge_pct": pct, "reasons": [
+            f"세대 보유 주택이 {scope['house_count']}채이지만 양도일 현재 조정대상지역 주택이 아니므로 다주택 중과를 적용하지 않습니다."]}
+
+    # 중과 대상 지역을 먼저 확인하고, 중과 배제의 보유기간 요건을 적용한다.
+    min_holding = cfg["exclusion_min_holding_years"]
     if transfer < add_years(case["acquisition_date"], min_holding):
         return {"regime": "SURCHARGE", "surcharge_pct": pct, "reasons": [
             f"보유기간이 {min_holding}년 미만이라 2026년 다주택 중과 배제 및 경과조치를 적용할 수 없습니다.",
             f"기본세율에 {pct}%p를 더한 중과세액과 단기보유 세율 세액 중 큰 금액을 적용합니다.",
         ]}
-
-    d_from, d_to = parse_date(cfg["deferral_from"]), parse_date(cfg["deferral_to"])
-    if transfer < d_from:
-        return {"regime": "CONSULT", "surcharge_pct": pct, "reasons": [
-            f"양도일이 {d_from.isoformat()} 전이라 당시의 중과 규정을 따로 확인해야 합니다."]}
     if transfer <= d_to:
         return {"regime": "DEFERRED", "surcharge_pct": pct, "reasons": [
             f"세대 보유 주택이 {scope['house_count']}채이지만 양도일({transfer.isoformat()})이 중과 유예 기간"
             f"({d_from.isoformat()}~{d_to.isoformat()}) 안이라 중과하지 않고 기본세율을 적용합니다."]}
-
-    if raw.get("transfer_house_regulated_at_transfer") in (None, ""):
-        raise ValueError("양도일 현재 양도하는 주택이 조정대상지역에 있는지(transfer_house_regulated_at_transfer) 입력해야 합니다.")
-    if not _flag(raw["transfer_house_regulated_at_transfer"]):
-        return {"regime": "NOT_REGULATED", "surcharge_pct": pct, "reasons": [
-            f"세대 보유 주택이 {scope['house_count']}채이지만 양도하는 주택이 조정대상지역에 있지 않아 중과하지 않습니다. "
-            "기본세율과 장기보유특별공제(표1)를 적용합니다."]}
 
     contract = None if raw.get("contract_date") in (None, "") else parse_date(raw["contract_date"])
     if _flag(raw.get("land_transaction_permit_required", False)) and contract is None:

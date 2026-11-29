@@ -405,7 +405,8 @@
         "house_count_before_new": 1,
         "old_house_regulated_at_new_acquisition": "아니오",
         "new_house_regulated_at_acquisition": "아니오",
-        "new_house_acquisition_date": "2023-03-15"
+        "new_house_acquisition_date": "2023-03-15",
+        "transfer_house_regulated_at_transfer": "예"
       },
       "expected": {
         "status": "MULTI_TAXABLE",
