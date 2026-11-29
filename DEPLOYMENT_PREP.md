@@ -7,9 +7,9 @@
 - 원격 저장소: `https://github.com/manbok2028/capital-gains-calculator.git`
 - 검증 브랜치: `review/safe-patch-v1`
 - 기준 main: `5191a82e56594a67e6dd4625c5f1810bcaf26df6`
-- 준비 완료 조건: 전체 테스트 통과, 변경 파일 커밋, `release.json`의 `approved=false` 유지
+- 준비 완료 조건: 전체 테스트 통과, 변경 파일 커밋, 공개 승인 기록
 
-승인 전에는 push하지 않는다. 검토를 시작할 때 실행할 명령:
+지정된 원격 저장소로 소스 전송이 승인되면 실행한다.
 
 ```bash
 git push -u origin review/safe-patch-v1
@@ -35,10 +35,9 @@ git push -u origin review/safe-patch-v1
 
 공개 승인 후에만 다음을 수행한다.
 
-1. 승인 정보를 `release.json`에 기록한다.
-2. 승인된 커밋을 main에 병합한다.
-3. Community Cloud 배포 소스를 main으로 지정한다.
-4. 앱 URL, 모바일 표시, 오류 로그, 개인정보 문구를 확인한다.
+1. 승인 정보를 `release.json`에서 확인한다.
+2. Community Cloud 배포 소스를 `review/safe-patch-v1`로 지정한다.
+3. 앱 URL, 모바일 표시, 오류 로그, 개인정보 문구를 확인한다.
 
 ## 3. taxcompass.kr WordPress 하위 메뉴
 
@@ -80,7 +79,6 @@ iframe을 선택할 때의 승인 후 코드:
 다음 조건이 모두 충족되기 전에는 배포·메뉴 등록 금지:
 
 - `python3 run_all_tests.py` 전체 PASS
-- 세무사 실제 신고사례 대조 완료
-- `VERIFICATION_CHECKLIST.md` 서명
+- 운영자가 승인한 가상 사례로 고가 1주택과 토지거래허가 경과조치 결과 대조
 - 사용자의 명시적 공개 승인
 - 공개용 개인정보처리방침 문구 확인

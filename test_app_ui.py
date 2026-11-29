@@ -1,8 +1,10 @@
 """화면 동작 검증(Streamlit AppTest): 실제 위젯을 채우고 계산 버튼을 눌러 결과를 확인한다"""
 
 import os
+from atexit import register
 from datetime import date
 from pathlib import Path
+from unittest.mock import patch
 
 from streamlit.testing.v1 import AppTest
 
@@ -46,6 +48,17 @@ def click(at):
 
 def metric_value(at):
     return at.metric[0].value if at.metric else None
+
+
+# 공개 승인 상태에서도 미승인·코드 보호 동작을 독립적으로 시험한다.
+with patch("release.load_release", return_value={"approved": True}):
+    public_app = new_app(local=False)
+    assert not public_app.exception and len(public_app.date_input) == 2
+    assert not any("시험판" in banner.value for banner in public_app.warning)
+
+preview_release = patch("release.load_release", return_value={"approved": False})
+preview_release.start()
+register(preview_release.stop)
 
 
 # 1) 화면이 오류 없이 열리고 입력 위젯이 있다 + 시험판 안내

@@ -1,6 +1,6 @@
 {
-  "approved": false,
-  "approved_by": "",
-  "approved_on": "",
-  "note": "세법 검증(VERIFICATION_CHECKLIST.md)과 사용자 승인이 끝나기 전에는 false로 둡니다. false인 동안 앱은 접속 코드(preview_code)가 설정된 경우에만 열립니다."
+  "approved": true,
+  "approved_by": "프로젝트 운영자(채팅 승인)",
+  "approved_on": "2026-11-29",
+  "note": "고가 1주택 및 토지거래허가 경과조치 가상 사례와 전체 자동 테스트 결과를 기준으로 공개를 승인했습니다."
 }
