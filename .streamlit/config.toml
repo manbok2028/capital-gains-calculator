@@ -1,0 +1,14 @@
+# 개인정보 보호: 사용 통계 수집 끄기, 오류 상세 숨기기. 입력값은 파일이나 DB에 저장하지 않는다.
+[browser]
+gatherUsageStats = false
+
+[client]
+showErrorDetails = "none"
+toolbarMode = "minimal"
+
+[server]
+headless = true
+
+[theme]
+base = "light"
+primaryColor = "#1f5fae"

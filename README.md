@@ -136,3 +136,11 @@ python3 run_cases.py
 - 일시적 2주택에서 신규주택의 "조정대상지역 공고일"은 고객이 알려주는 경우에만 반영합니다.
 - 거주기간은 한 구간만 입력받습니다.
 - 계산 결과는 참고용이며 신고 전 세무사 확인이 필요합니다.
+
+## 웹 계산기 (Streamlit, 시험판)
+
+`feature/streamlit-app` 브랜치에 한글 웹 계산기가 있습니다. 계산 엔진은 이 문서의 내용 그대로이며,
+실행·배포·공개 승인 절차는 `README_WEB.md`와 `VERIFICATION_CHECKLIST.md`를 보세요.
+
+2026년 법령 검증과 수정 전후 비교는 `LEGAL_VERIFICATION_2026.md`, 승인 후 배포·워드프레스 등록 절차는
+`DEPLOYMENT_PREP.md`에 정리되어 있습니다. 공개 승인 전에는 `release.json`의 `approved`를 `false`로 유지합니다.

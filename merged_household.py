@@ -63,9 +63,13 @@ def check_merged_household(case, raw, rules, reason):
     if acq > merge:
         fails.append(f"양도하는 주택을 {label}({merge.isoformat()}) 이후({acq.isoformat()})에 취득했습니다. "
                      f"{label} 당시 이미 보유한 주택이어야 합니다.")
-    if not _flag(raw.get("one_house_each_before_merge", False)):
-        fails.append(f"{label} 직전 양쪽 세대가 각각 1주택씩, 합쳐서 2주택이었다는 확인이 없습니다. "
-                     "한쪽이 2주택 이상이면 특례를 적용받을 수 없습니다.")
+    eligible_before = _flag(raw.get("eligible_houses_before_merge",
+                                    raw.get("one_house_each_before_merge", False)))
+    if not eligible_before:
+        if reason == "marriage":
+            fails.append("혼인 직전 법정 주택보유 유형(각자 1주택 또는 60세 이상 직계존속을 봉양하는 무주택자 측의 1주택 포함)이 확인되지 않았습니다.")
+        else:
+            fails.append(f"{label} 직전 양쪽 세대가 각각 1주택씩, 합쳐서 2주택이었다는 확인이 없습니다.")
     if reason == "parent_care":
         if not _flag(raw.get("parent_qualified", False)):
             fails.append(f"합가 당시 {cfg['parent_min_age']}세 이상(또는 법령이 정한 요건에 해당하는) 직계존속이 있었다는 확인이 없습니다.")
@@ -79,7 +83,7 @@ def check_merged_household(case, raw, rules, reason):
 
     reasons = fails or [
         f"{label}({merge.isoformat()})부터 {cfg['years']}년 이내({deadline.isoformat()}까지)에 먼저 양도하는 주택입니다.",
-        "양쪽 세대가 각각 1주택씩 보유하다가 합쳐 2주택이 된 경우로 확인되었습니다.",
+        "합가·혼인 직전의 법정 주택보유 유형을 충족해 합친 뒤 2주택이 된 경우로 확인되었습니다.",
         f"{REASON_TITLES[reason]}에 따라 양도하는 주택을 1세대 1주택으로 보아 판정합니다.",
     ]
     return {"qualifies": not fails, "reasons": reasons, "deadline": deadline, "definitive": definitive}

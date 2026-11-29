@@ -1,0 +1,6 @@
+{
+  "approved": false,
+  "approved_by": "",
+  "approved_on": "",
+  "note": "세법 검증(VERIFICATION_CHECKLIST.md)과 사용자 승인이 끝나기 전에는 false로 둡니다. false인 동안 앱은 접속 코드(preview_code)가 설정된 경우에만 열립니다."
+}

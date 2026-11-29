@@ -59,6 +59,19 @@ assert regime(transfer_date="2026-11-09", new_designated_area="예", **g) == "GR
 assert regime(transfer_date="2026-11-10", new_designated_area="예", **g) == "SURCHARGE"
 assert regime(transfer_date="2026-08-20", contract_date="2026-05-10") == "SURCHARGE"
 
+# 보유 2년 미만은 유예 마지막 날 양도라도 중과 배제 대상이 아니다.
+assert regime(acquisition_date="2025-05-10", transfer_date="2026-05-09") == "SURCHARGE"
+
+# 토지거래허가 대상 주택의 신청·허가·계약·양도기한 경계
+permit = dict(contract_date="2026-05-10", land_transaction_permit_required="예",
+              permit_application_date="2026-05-09", permit_received="예")
+assert regime(transfer_date="2026-09-09", **permit) == "GRACE"
+assert regime(transfer_date="2026-09-10", **permit) == "SURCHARGE"
+assert regime(transfer_date="2026-11-09", extended_grace_area="예", **permit) == "GRACE"
+assert regime(transfer_date="2026-11-10", extended_grace_area="예", **permit) == "SURCHARGE"
+late_apply = dict(permit, permit_application_date="2026-05-10")
+assert regime(transfer_date="2026-08-20", **late_apply) == "SURCHARGE"
+
 # 5) 입력 누락은 오류
 try:
     regime(transfer_house_regulated_at_transfer="")

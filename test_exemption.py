@@ -64,6 +64,9 @@ r = judge(regulated_at_acquisition="예", residence_start="2025-01-01", residenc
 assert r["status"] == "TAXABLE" and "거주" in r["reasons"][0]
 r = judge(regulated_at_acquisition="예")  # 거주 8년
 assert r["status"] == "EXEMPT"
+r = judge(regulated_at_acquisition="예", regulated_contract_exception="예",
+          residence_start="", residence_end="")
+assert r["status"] == "EXEMPT"
 # 거주 요건은 2017-08-03 이후 취득분부터
 r = judge(acquisition_date="2017-08-02", residence_start="2017-08-02", residence_end="2017-08-02",
           regulated_at_acquisition="예", transfer_date="2026-11-20")
@@ -86,6 +89,11 @@ assert judge(house_count=2)["status"] == "CONSULT"
 assert judge(acquisition_type="상속")["status"] == "CONSULT"
 assert len(judge(house_count=3, acquisition_type="증여")["reasons"]) == 2
 assert judge(house_count="1", acquisition_type="매매")["status"] == "EXEMPT"
+assert judge(is_resident="아니오")["status"] == "CONSULT"
+assert judge(joint_ownership="예")["status"] == "CONSULT"
+assert judge(other_transfers_same_year="예")["status"] == "CONSULT"
+assert judge(has_rights_or_complex_assets="예")["status"] == "CONSULT"
+assert judge(multiple_residence_periods="예")["status"] == "CONSULT"
 
 # 8) 범위 입력 검증
 assert raises(parse_scope, {"house_count": "abc"})

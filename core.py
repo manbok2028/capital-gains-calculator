@@ -43,6 +43,11 @@ def local_income_tax(tax, rules):
     return tax * rules["local_income_tax_pct"] // 100
 
 
+def truncate_payment_10(amount):
+    """국세·지방세 실제 납부액의 10원 미만 끝수를 버린다."""
+    return max(int(amount), 0) // 10 * 10
+
+
 if __name__ == "__main__":
     rules = load_rules()
     br = rules["basic_rates"]

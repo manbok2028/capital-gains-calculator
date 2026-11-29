@@ -289,11 +289,7 @@
         "transfer_house_regulated_at_transfer": "예"
       },
       "expected": {
-        "status": "SURCHARGE",
-        "tax_base": 497500000,
-        "income_tax": 272560000,
-        "local_tax": 27256000,
-        "total_tax": 299816000
+        "status": "CONSULT"
       }
     },
     {
@@ -312,11 +308,7 @@
         "new_house_acquisition_date": "2026-09-01"
       },
       "expected": {
-        "status": "EXEMPT",
-        "tax_base": 0,
-        "income_tax": 0,
-        "local_tax": 0,
-        "total_tax": 0
+        "status": "CONSULT"
       }
     },
     {
@@ -336,11 +328,7 @@
         "new_house_contract_date": "2026-07-20"
       },
       "expected": {
-        "status": "EXEMPT",
-        "tax_base": 0,
-        "income_tax": 0,
-        "local_tax": 0,
-        "total_tax": 0
+        "status": "CONSULT"
       }
     },
     {
@@ -359,11 +347,7 @@
         "new_house_acquisition_date": "2021-06-10"
       },
       "expected": {
-        "status": "MULTI_TAXABLE",
-        "tax_base": 467500000,
-        "income_tax": 161060000,
-        "local_tax": 16106000,
-        "total_tax": 177166000
+        "status": "CONSULT"
       }
     },
     {
@@ -382,11 +366,7 @@
         "new_house_acquisition_date": "2021-06-11"
       },
       "expected": {
-        "status": "EXEMPT",
-        "tax_base": 0,
-        "income_tax": 0,
-        "local_tax": 0,
-        "total_tax": 0
+        "status": "CONSULT"
       }
     },
     {
@@ -1020,11 +1000,7 @@
         "transfer_house_regulated_at_transfer": "예"
       },
       "expected": {
-        "status": "MULTI_TAXABLE",
-        "tax_base": 427500000,
-        "income_tax": 145060000,
-        "local_tax": 14506000,
-        "total_tax": 159566000
+        "status": "CONSULT"
       }
     },
     {

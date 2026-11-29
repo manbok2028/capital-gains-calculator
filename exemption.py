@@ -38,7 +38,11 @@ def format_won(n):
 
 
 def parse_scope(raw):
-    """자동 계산 범위를 가르는 입력(세대 보유 주택 수, 취득 원인)을 검증한다."""
+    """자동 계산 범위를 가르는 입력을 검증한다.
+
+    기존 콘솔/검증 사례와의 호환을 위해 새 확인값은 생략 시 일반적인 단독명의
+    거주자 1건 양도로 본다. 공개 웹 화면에서는 모두 명시적으로 확인받는다.
+    """
     try:
         house_count = int(str(raw.get("house_count", 1)).strip())
     except ValueError:
@@ -53,7 +57,21 @@ def parse_scope(raw):
         kind = _OTHER_WORDS[word]
     else:
         raise ValueError("취득 원인은 매매, 상속, 증여, 기타 중에서 입력하세요.")
-    return {"house_count": house_count, "acquisition_type": kind}
+    return {
+        "house_count": house_count,
+        "acquisition_type": kind,
+        "is_resident": _scope_flag(raw.get("is_resident", True)),
+        "joint_ownership": _scope_flag(raw.get("joint_ownership", False)),
+        "other_transfers_same_year": _scope_flag(raw.get("other_transfers_same_year", False)),
+        "has_rights_or_complex_assets": _scope_flag(raw.get("has_rights_or_complex_assets", False)),
+        "multiple_residence_periods": _scope_flag(raw.get("multiple_residence_periods", False)),
+    }
+
+
+def _scope_flag(value):
+    if isinstance(value, str):
+        return value.strip().lower() in ("y", "yes", "예", "네", "true", "1")
+    return bool(value)
 
 
 def _result(status, reasons, taxable_ratio=None):
@@ -73,6 +91,16 @@ def judge_exemption(case, periods, scope, rules):
 
     # 1) 자동 계산 범위 밖은 계산하지 않고 상담으로 안내
     consult = []
+    if not scope["is_resident"]:
+        consult.append("양도일 현재 소득세법상 거주자가 아닌 경우입니다. 비거주자의 과세·비과세 요건은 별도 검토가 필요합니다.")
+    if scope["joint_ownership"]:
+        consult.append("공동명의 주택은 지분별 양도가액·취득가액·필요경비와 각 공동소유자의 주택 수를 따로 확인해야 합니다.")
+    if scope["other_transfers_same_year"]:
+        consult.append("2026년에 다른 부동산 등을 양도한 경우 양도소득금액 합산, 기본공제 순서 및 확정신고 여부를 함께 계산해야 합니다.")
+    if scope["has_rights_or_complex_assets"]:
+        consult.append("분양권·조합원입주권 또는 주택 수 계산에 영향을 주는 자산이 있어 별도 특례 검토가 필요합니다.")
+    if scope["multiple_residence_periods"]:
+        consult.append("거주기간이 여러 구간이면 주민등록 전입·전출 기간을 합산해야 하므로 자동 계산하지 않습니다.")
     if scope["house_count"] != 1:
         consult.append(f"세대 전체 보유 주택이 {scope['house_count']}채입니다. "
                        "일시적 2주택·다주택은 자동 판정 범위 밖이라 상담이 필요합니다.")
@@ -90,6 +118,7 @@ def judge_exemption(case, periods, scope, rules):
     need_residence = ex["min_residence_years_if_regulated_at_acquisition"]
     if (case["regulated_at_acquisition"]
             and case["acquisition_date"] >= RESIDENCE_REQ_FROM
+            and not case.get("regulated_contract_exception", False)
             and residence < need_residence):
         fails.append(f"취득 당시 조정대상지역이라 거주 {need_residence}년 이상이 필요한데 "
                      f"거주기간은 {residence}년입니다.")

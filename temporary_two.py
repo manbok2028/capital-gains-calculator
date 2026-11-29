@@ -36,6 +36,7 @@ def parse_two_house_inputs(raw):
         "old_reg": _flag(raw.get("old_house_regulated_at_new_acquisition", False)),
         "new_reg": _flag(raw.get("new_house_regulated_at_acquisition", False)),
         "designation_date": _optional_date(raw.get("new_area_designation_date")),
+        "contract_before_designation": _flag(raw.get("new_contract_before_designation", False)),
     }
 
 
@@ -54,6 +55,8 @@ def deadline_years(t, transfer_date, rules):
         return default, f"신규주택 취득(또는 계약금 지급)이 {new_from.isoformat()} 전이라 종전 규정 3년"
     if transfer_date < transfer_from:
         return default, f"종전주택 양도일이 시행일({transfer_from.isoformat()}) 전이라 종전 규정 3년"
+    if t["contract_before_designation"]:
+        return default, "조정대상지역 공고 전에 신규주택 계약과 계약금 지급을 마쳐 종전 규정 3년"
     if t["designation_date"] is not None and basis <= t["designation_date"]:
         return default, "조정대상지역 공고일 이전에 신규주택을 취득(또는 계약금 지급)해 3년"
     return short, "조정대상지역 내 이동이라 2년"

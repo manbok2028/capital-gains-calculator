@@ -110,6 +110,10 @@ def normalize_case(raw):
     if isinstance(flag, str):
         flag = flag.strip().lower() in ("y", "yes", "예", "네", "true", "1")
     case["regulated_at_acquisition"] = bool(flag)
+    exception_flag = raw.get("regulated_contract_exception", False)
+    if isinstance(exception_flag, str):
+        exception_flag = exception_flag.strip().lower() in ("y", "yes", "예", "네", "true", "1")
+    case["regulated_contract_exception"] = bool(exception_flag)
     return case
 
 

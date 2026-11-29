@@ -1,6 +1,7 @@
 """6단계: cases.json의 사건들을 계산해 expected와 비교하고 PASS/FAIL 리포트를 낸다."""
 
 import json
+import sys
 
 from calculator import calculate
 from core import load_rules
@@ -64,4 +65,5 @@ def run_all(path="cases.json"):
 
 
 if __name__ == "__main__":
-    run_all()
+    _, _, failed = run_all()
+    sys.exit(1 if failed else 0)

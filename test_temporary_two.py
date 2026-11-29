@@ -50,6 +50,7 @@ assert years(True, True, "2026-09-01", "2026-11-20", new_house_contract_date="20
 # 조정대상지역 공고일(포함) 이전 취득이면 3년
 assert years(True, True, "2026-09-01", "2026-11-20", new_area_designation_date="2026-09-01") == 3
 assert years(True, True, "2026-09-01", "2026-11-20", new_area_designation_date="2026-08-31") == 2
+assert years(True, True, "2026-09-01", "2026-11-20", new_contract_before_designation="예") == 3
 
 # 2) 1년 경과 요건: 종전 취득일의 1년 후 같은 날은 아직 '지난 후'가 아니다 (다음 날부터)
 base = dict(acquisition_date="2020-06-10", transfer_date="2023-12-01")

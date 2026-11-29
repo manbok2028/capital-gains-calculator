@@ -2,7 +2,7 @@
 
 import random
 
-from core import load_rules, tax_by_formula, tax_by_slices, local_income_tax
+from core import load_rules, tax_by_formula, tax_by_slices, local_income_tax, truncate_payment_10
 
 rules = load_rules()
 br = rules["basic_rates"]
@@ -36,5 +36,9 @@ for _ in range(5000):
 
 # 4) 지방소득세 10%
 assert local_income_tax(19_560_000, rules) == 1_956_000
+
+# 5) 국세·지방세 납부액 10원 미만 끝수 처리
+assert truncate_payment_10(123_456_789) == 123_456_780
+assert truncate_payment_10(9) == 0
 
 print("모든 테스트 통과")

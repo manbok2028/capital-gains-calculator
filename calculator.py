@@ -1,7 +1,7 @@
 """양도소득세 계산기 - 세율 적용, 지방소득세, 최종 세액
 (국내 주택: 1세대 1주택, 일시적 2주택·합가 특례, 다주택 중과·일반과세)"""
 
-from core import load_rules, tax_by_formula, local_income_tax
+from core import load_rules, tax_by_formula, local_income_tax, truncate_payment_10
 from exemption import STATUS_LABELS, describe, format_won, judge_exemption, parse_scope
 from inputs import compute_periods, normalize_case
 from merged_household import REASON_TITLES, check_merged_household, parse_two_house_reason
@@ -10,7 +10,8 @@ from tax_base import calc_tax_base, describe_base
 from temporary_two import check_temporary_two_house
 
 NOTICE = ("※ 입력하신 내용만으로 계산한 참고용 결과입니다. 실제 신고 세액은 세대 구성, 보유 주택 수, "
-          "취득·양도 시기, 필요경비 증빙 등에 따라 달라질 수 있으니 신고 전 세무사 확인을 권장합니다.")
+          "취득·양도 시기, 필요경비 증빙 및 같은 해 다른 양도에 따라 달라질 수 있습니다. "
+          "분양권·입주권, 공동명의, 비거주자, 복수 양도 등 복합 사례는 자동 계산하지 않습니다.")
 
 
 def pick_rate(exemption_status, holding, rules):
@@ -58,9 +59,15 @@ def _finish(case, periods, exemption, temp, rules, basic_deduction_available):
             income_tax = base["tax_base"] * rate_pct // 100
         else:
             income_tax = tax_by_formula(base["tax_base"], rules["basic_rates"])
-    local_tax = local_income_tax(income_tax, rules)
-    result.update({"base": base, "rate_kind": kind, "rate_pct": rate_pct, "income_tax": income_tax,
-                   "local_tax": local_tax, "total_tax": income_tax + local_tax})
+    income_tax_before_rounding = income_tax
+    local_tax_before_rounding = local_income_tax(income_tax_before_rounding, rules)
+    income_tax = truncate_payment_10(income_tax_before_rounding)
+    local_tax = truncate_payment_10(local_tax_before_rounding)
+    result.update({"base": base, "rate_kind": kind, "rate_pct": rate_pct,
+                   "income_tax_before_rounding": income_tax_before_rounding,
+                   "local_tax_before_rounding": local_tax_before_rounding,
+                   "income_tax": income_tax, "local_tax": local_tax,
+                   "total_tax": income_tax + local_tax})
     return result
 
 
@@ -75,6 +82,27 @@ def calculate(raw, rules=None, basic_deduction_available=True):
     case = normalize_case(raw)
     periods = compute_periods(case)
     scope = parse_scope(raw)
+
+    supported_year = int(rules.get("meta", {}).get("year", 2026))
+    if case["transfer_date"].year != supported_year:
+        return _consult([
+            f"이 계산기는 {supported_year}년 양도분만 지원합니다. 입력한 양도일은 {case['transfer_date'].isoformat()}입니다.",
+            "다른 연도 양도분은 당시 시행 법령과 부칙을 별도로 확인해야 하므로 자동 계산하지 않습니다.",
+        ], periods, None)
+
+    scope_reasons = []
+    if not scope["is_resident"]:
+        scope_reasons.append("양도일 현재 소득세법상 비거주자입니다.")
+    if scope["joint_ownership"]:
+        scope_reasons.append("공동명의 주택은 소유자별 지분 계산과 주택 수 판정이 필요합니다.")
+    if scope["other_transfers_same_year"]:
+        scope_reasons.append("2026년 중 다른 부동산 등의 양도가 있어 합산과세와 기본공제 순서를 확인해야 합니다.")
+    if scope["has_rights_or_complex_assets"]:
+        scope_reasons.append("분양권·조합원입주권 또는 주택 수에 영향을 주는 복합 자산이 있습니다.")
+    if scope["multiple_residence_periods"]:
+        scope_reasons.append("거주기간이 여러 구간이어서 주민등록 전입·전출 기간 합산이 필요합니다.")
+    if scope_reasons:
+        return _consult(scope_reasons + ["자동 계산 범위 밖이므로 세무사 상담이 필요합니다."], periods, None)
 
     temp, title, multi = None, None, False
     if scope["house_count"] == 2:
@@ -142,7 +170,7 @@ def describe_result(r):
                 lines.append(f"  (보유 2년 미만이라 비교: 단기보유 세율 {cmp_['short_pct']}% 세액 "
                              f"{format_won(cmp_['short_tax'])} / 중과세율 세액 {format_won(cmp_['surcharge_tax'])} "
                              "중 큰 금액 적용)")
-            lines += [f"{'양도소득세(산출세액)':<22}{format_won(r['income_tax']):>20}",
+            lines += [f"{'양도소득세(10원 미만 절사)':<22}{format_won(r['income_tax']):>20}",
                       f"{'지방소득세(10%)':<22}{format_won(r['local_tax']):>20}",
                       f"{'납부할 세금 합계':<22}{format_won(r['total_tax']):>20}",
                       "", "신고·납부: 양도일이 속하는 달의 말일부터 2개월 이내 (예정신고)"]
