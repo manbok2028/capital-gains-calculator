@@ -54,6 +54,7 @@ assert regime(transfer_date="2022-05-09") == "CONSULT"
 assert regime(has_special_houses="예") == "CONSULT"
 assert regime(acquisition_type="상속") == "CONSULT"
 g = dict(contract_date="2026-05-09")
+assert regime(transfer_date="2026-08-20", deposit_date="2026-05-10", **g) == "SURCHARGE"
 assert regime(transfer_date="2026-09-09", **g) == "GRACE"
 assert regime(transfer_date="2026-09-10", **g) == "SURCHARGE"
 assert regime(transfer_date="2026-11-09", new_designated_area="예", **g) == "GRACE"

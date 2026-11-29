@@ -154,4 +154,40 @@ click(at)
 after = sorted(p.name for p in Path(".").iterdir())
 assert [n for n in after if n not in before and n != "__pycache__"] == [], set(after) - set(before)
 
+# 국세청 고가주택 예시의 거래금액과 필요경비를 2026년 양도분으로 재검산
+at = fill_basic(new_app(), date(2006, 5, 7), date(2026, 11, 20), "8억", "15억",
+                lived=(date(2006, 5, 7), date(2026, 11, 20)))
+at.text_input(key="expenses").input("3000만")
+at = click(at)
+assert metric_value(at) == "262만 3,500원", metric_value(at)
+assert "2,680만원" in at.table[0].value.to_string()
+
+# 비조정대상지역 주택에는 중과 또는 중과 배제 근거를 표시하지 않는다.
+at = fill_basic(new_app(), date(2024, 6, 1), date(2026, 5, 10), "5억", "25억", count=3)
+at.radio(key="reg_tr").set_value("아니오")
+at.radio(key="special").set_value("아니오")
+at = click(at)
+assert metric_value(at) == "13억 1,835만원"
+assert "제104조 제7항" not in at.table[-1].value.to_string()
+assert "제12호의2" not in at.table[-1].value.to_string()
+
+# 허가 대상, 계약일과 계약금 수령일이 다를 때 6개월 지역의 절대기한 확인
+for day, expected in ((9, "1억 4,636만 6,000원"), (10, "2억 9,981만 6,000원")):
+    at = fill_basic(new_app(), date(2016, 5, 10), date(2026, 11, day), "5억", "10억", count=2)
+    at.selectbox(key="reason").set_value("other")
+    at.radio(key="reg_tr").set_value("예")
+    at.radio(key="special").set_value("아니오")
+    at.checkbox(key="ct_known").check().run()
+    at.date_input(key="ct_date").set_value(date(2026, 5, 10))
+    at.date_input(key="deposit_date").set_value(date(2026, 5, 12))
+    at.radio(key="extended_area").set_value("예")
+    at.radio(key="permit_required").set_value("예").run()
+    at.date_input(key="permit_application").set_value(date(2026, 5, 9))
+    at.radio(key="permit_received").set_value("예")
+    at = click(at)
+    assert metric_value(at) == expected, metric_value(at)
+    basis = at.table[-1].value.to_string()
+    assert ("제12호의2" in basis) == (day == 9)
+    assert ("제104조 제7항" in basis) == (day == 10)
+
 print("모든 테스트 통과")

@@ -58,8 +58,9 @@ def legal_basis(result, raw):
     if result.get("temporary_two") is not None or status == "CONSULT":
         if reason in ("temporary", "parent_care", "marriage"):
             keys.insert(0 if status == "CONSULT" else 1, reason)
-    if status in ("SURCHARGE", "MULTI_TAXABLE"):
+    if status == "SURCHARGE":
         keys.append("surcharge")
+    if result["exemption"].get("multi_house_regime") in ("DEFERRED", "GRACE"):
         keys.append("deferral")
     seen, rows = set(), []
     for k in keys:

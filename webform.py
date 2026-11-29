@@ -50,6 +50,7 @@ FIELD_LABELS = {
     "multiple_residence_periods": "여러 거주기간 여부",
     "new_contract_before_designation": "조정대상지역 공고 전 계약 여부",
     "land_transaction_permit_required": "토지거래허가 대상 여부",
+    "contract_date": "매매계약 체결일", "deposit_date": "계약금 수령일",
     "permit_application_date": "토지거래허가 신청일", "permit_received": "토지거래허가 여부",
 }
 
@@ -118,7 +119,10 @@ def build_raw(v):
         _need(v, "transfer_house_regulated_at_transfer", "has_special_houses")
         raw["transfer_house_regulated_at_transfer"] = yn(v["transfer_house_regulated_at_transfer"])
         raw["has_special_houses"] = yn(v["has_special_houses"])
-        if v["transfer_date"] >= RESUME_DATE and v.get("contract_date"):
+        if v["transfer_date"] >= RESUME_DATE and (v.get("contract_date") or v.get("grace_requested")):
+            if v.get("grace_requested"):
+                _need(v, "contract_date", "deposit_date")
+                raw["deposit_date"] = _iso(v["deposit_date"])
             _need(v, "extended_grace_area", "land_transaction_permit_required")
             raw["contract_date"] = _iso(v["contract_date"])
             raw["extended_grace_area"] = yn(v["extended_grace_area"])

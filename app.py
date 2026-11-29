@@ -169,6 +169,8 @@ if house_count == 2:
             vals["was_separate_household"] = yesno("합가 전에는 실제로 부모님과 별도 세대(생계를 따로)였습니까?", "separate")
 
 contract_date = None
+deposit_date = None
+has_ct = False
 extended_grace_area = None
 permit_required = None
 permit_application_date = None
@@ -180,10 +182,11 @@ if house_count >= 2:
     vals["has_special_houses"] = yesno("분양권·입주권, 상속받은 주택, 지방 저가주택(기준시가 3억 이하), 장기임대주택 등 "
                                        "주택 수 계산에 영향을 줄 수 있는 주택이 있습니까?", "special")
     if tr_date is not None and tr_date >= RESUME_DATE:
-        has_ct = st.checkbox("양도하는 주택의 매매계약을 맺고 계약금을 지급한 날을 알고 있습니다 (2026-05-09 이전 계약분 경과조치 확인용)",
+        has_ct = st.checkbox("매매계약서와 계약금 수령 증빙으로 중과 경과조치를 확인합니다",
                              key="ct_known")
         if has_ct:
-            contract_date = date_pick("양도하는 주택 계약금 지급일", "ct_date")
+            contract_date = date_pick("양도하는 주택 매매계약 체결일", "ct_date")
+            deposit_date = date_pick("양도하는 주택 계약금 수령일", "deposit_date")
             extended_grace_area = yesno(
                 "양도주택이 법령상 6개월 경과조치 지역(서울 21개 구 또는 지정 경기 지역)에 있습니까?", "extended_area",
                 help="서울: 성동·마포·강동·영등포·양천·동작·광진·중·종로·서대문·강서·노원·성북·구로·동대문·관악·은평·중랑·금천·강북·도봉구. 경기: 수원 장안·팔달·영통, 성남 전 구, 안양 동안, 과천, 용인 수지, 광명, 하남, 의왕")
@@ -191,7 +194,8 @@ if house_count >= 2:
             if permit_required:
                 permit_application_date = date_pick("토지거래허가 신청일", "permit_application")
                 permit_received = yesno("해당 신청에 대해 토지거래허가를 받았습니까?", "permit_received")
-vals.update({"contract_date": contract_date, "extended_grace_area": extended_grace_area,
+vals.update({"contract_date": contract_date, "deposit_date": deposit_date, "grace_requested": has_ct,
+             "extended_grace_area": extended_grace_area,
              "land_transaction_permit_required": permit_required,
              "permit_application_date": permit_application_date, "permit_received": permit_received})
 

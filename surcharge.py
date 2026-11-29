@@ -74,6 +74,9 @@ def assess_multi_house(case, raw, scope, rules):
         raise ValueError("매매계약일이 양도일보다 늦습니다.")
     notes = []
     if contract is not None:
+        deposit = parse_date(raw["deposit_date"]) if raw.get("deposit_date") else contract
+        if not contract <= deposit <= transfer:
+            raise ValueError("계약금 수령일은 계약 체결일부터 양도일까지여야 합니다.")
         grace_until = parse_date(cfg["grace_contract_on_or_before"])
         extended = _flag(raw.get("extended_grace_area", raw.get("new_designated_area", False)))
         months = cfg["grace_months_extended_area"] if extended else cfg["grace_months_default"]
@@ -97,14 +100,14 @@ def assess_multi_house(case, raw, scope, rules):
                         f"토지거래허가를 {application.isoformat()} 신청해 허가받고 계약금을 수수한 뒤 "
                         f"법정 기한({deadline.isoformat()}까지) 안에 양도해 중과하지 않습니다."]}
                 notes.append(f"토지거래허가 경과조치 양도기한({deadline.isoformat()})을 지났습니다.")
-        elif contract <= grace_until:
+        elif contract <= grace_until and deposit <= grace_until:
             if transfer <= contract_deadline:
                 return {"regime": "GRACE", "surcharge_pct": pct, "reasons": [
                     f"{grace_until.isoformat()}까지 매매계약과 계약금 수수를 마쳤고 계약일부터 "
                     f"{months}개월 이내({contract_deadline.isoformat()}까지) 양도해 중과하지 않습니다."]}
             notes.append(f"계약일부터 {months}개월 이내({contract_deadline.isoformat()}까지) 양도해야 하나 기한을 지났습니다.")
         else:
-            notes.append(f"토지거래허가 대상이 아닌 주택의 계약일({contract.isoformat()})이 {grace_until.isoformat()}보다 늦습니다.")
+            notes.append(f"토지거래허가 대상이 아닌 주택은 {grace_until.isoformat()}까지 계약 체결과 계약금 수령을 모두 마쳐야 합니다.")
     return {"regime": "SURCHARGE", "surcharge_pct": pct, "reasons": [
         f"세대 보유 주택이 {scope['house_count']}채이고 양도하는 주택이 조정대상지역에 있어 기본세율에 {pct}%p를 더한 "
         "중과세율을 적용하고 장기보유특별공제는 적용하지 않습니다.",

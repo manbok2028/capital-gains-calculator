@@ -132,6 +132,7 @@ def calculate(raw, rules=None, basic_deduction_available=True):
             return _consult(lead + assess["reasons"], periods, temp)
         status = "SURCHARGE" if assess["regime"] == "SURCHARGE" else "MULTI_TAXABLE"
         exemption = {"status": status, "label": MULTI_LABELS[status], "taxable_ratio": None,
+                     "multi_house_regime": assess["regime"],
                      "surcharge_pct": assess["surcharge_pct"], "reasons": lead + assess["reasons"]}
         return _finish(case, periods, exemption, temp, rules, basic_deduction_available)
 
