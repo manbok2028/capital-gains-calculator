@@ -25,22 +25,26 @@ def parse_date(text):
         raise ValueError(f"존재하지 않는 날짜입니다: {y}년 {mo}월 {d}일")
 
 
+_WON_NUMBER = r"(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)"
+_KOREAN_WON = re.compile(rf"(?:(?P<eok>{_WON_NUMBER})\s*억)?\s*(?:(?P<man>{_WON_NUMBER})\s*만)?")
+
+
 def parse_won(text):
-    """'1,200,000,000', '12억', '12억5000만원', '5000만' 같은 금액을 원 단위 정수로 바꾼다."""
-    s = str(text).strip().replace(",", "").replace(" ", "")
+    """'1,200,000,000', '12억', '12억 5,000만 원' 등을 원 단위 정수로 바꾼다."""
+    s = str(text).strip()
     if s.endswith("원"):
-        s = s[:-1]
+        s = s[:-1].rstrip()
     if not s:
         raise ValueError("금액을 입력하세요.")
-    if re.fullmatch(r"[0-9]+", s):
-        return int(s)
-    m = re.fullmatch(r"(?:([0-9]+)억)?(?:([0-9]+)만)?([0-9]+)?", s)
-    if not m or not any(m.groups()):
-        raise ValueError("금액 형식 오류: 숫자만, 또는 '12억', '12억5000만'처럼 입력하세요.")
-    eok, man, rest = m.groups()
-    if rest and (eok or man):
-        raise ValueError("금액 형식 오류: '억/만' 뒤에 단위 없는 숫자를 붙일 수 없습니다.")
-    return int(eok or 0) * 10**8 + int(man or 0) * 10**4 + int(rest or 0)
+    if re.fullmatch(_WON_NUMBER, s):
+        return int(s.replace(",", ""))
+
+    match = _KOREAN_WON.fullmatch(s)
+    if not match or not any(match.groups()):
+        raise ValueError("금액 형식 오류: '1200000000', '1,200,000,000', '12억 5000만'처럼 입력하세요.")
+
+    eok, man = (int(part.replace(",", "")) if part else 0 for part in match.groups())
+    return eok * 10**8 + man * 10**4
 
 
 # ---------- 기간 계산 ----------
