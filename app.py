@@ -254,6 +254,12 @@ def show_result(result, raw, rules):
     with st.expander("적용 법령"):
         st.table(legal_basis(result, raw))
         st.caption(LEGAL_NOTE)
+    st.markdown(
+        "결과 확인 자료  \n"
+        "[1세대 1주택 비과세 가이드](https://taxcompass.kr/1house-capital-gains-tax-exemption/)  \n"
+        "[소득세법 제89조](https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1031132269) · "
+        "[소득세법 시행령 제154조](https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1032960905)"
+    )
     st.caption(NOTICE)
 
 
